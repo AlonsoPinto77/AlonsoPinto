@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -37,6 +40,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +57,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -1105,6 +1110,17 @@ private fun TechnicalChallengeCard(
                     screenshots = project.screenshots,
                     onImageClick = onImageClick
                 )
+            } else if (!project.localVideoPath.isNullOrBlank()) {
+                VideoPreviewBanner(
+                    title = project.title,
+                    thumbnail = project.videoThumbnail,
+                    onClick = {
+                        openLocalVideoModal(
+                            videoPath = project.localVideoPath,
+                            title = "${project.title} — App Demo"
+                        )
+                    }
+                )
             }
 
             Column(
@@ -1173,6 +1189,182 @@ private fun TechnicalChallengeCard(
                         contentDescription = "Open GitHub repository",
                         tint = Color.White,
                         modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (!project.localVideoPath.isNullOrBlank()) {
+                    Surface(
+                        shape = OneUiShapes.Pill,
+                        color = colors.cobaltPillBg,
+                        border = BorderStroke(1.dp, colors.cobaltPrimary.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .clip(OneUiShapes.Pill)
+                            .clickable {
+                                openLocalVideoModal(
+                                    videoPath = project.localVideoPath,
+                                    title = "${project.title} — App Demo"
+                                )
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.PlayArrow,
+                                contentDescription = "Play app demo video",
+                                tint = colors.cobaltSoftText,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "Watch App Demo",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.cobaltSoftText
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoPreviewBanner(
+    title: String,
+    thumbnail: DrawableResource?,
+    onClick: () -> Unit
+) {
+    val colors = LocalPortfolioColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isHovered) 1.02f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isHovered) colors.cobaltPrimary else colors.cardBorder
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .widthIn(max = 680.dp)
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .hoverable(interactionSource = interactionSource)
+                .clip(RoundedCornerShape(18.dp))
+                .clickable(onClick = onClick),
+            shape = RoundedCornerShape(18.dp),
+            color = colors.cardSurfaceElevated,
+            border = BorderStroke(if (isHovered) 2.dp else 1.dp, borderColor),
+            shadowElevation = if (isHovered) 14.dp else 4.dp
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                if (thumbnail != null) {
+                    val painter = painterResource(thumbnail)
+
+                    // Capa 1: Fondo difuminado llenando todo el 16:9
+                    Image(
+                        painter = painter,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blur(22.dp)
+                    )
+
+                    // Oscurece ligeramente los laterales difuminados
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.35f))
+                    )
+
+                    // Capa 2: Captura nítida centrada
+                    Image(
+                        painter = painter,
+                        contentDescription = "$title preview",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+                }
+
+                // Capa 3: Degradado inferior para legibilidad del texto
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = 0.10f),
+                                    Color.Black.copy(alpha = 0.25f),
+                                    Color.Black.copy(alpha = 0.80f)
+                                )
+                            )
+                        )
+                )
+
+                // Capa 4A: Botón de Play centrado con halo translúcido
+                Surface(
+                    shape = CircleShape,
+                    color = colors.cobaltPrimary.copy(alpha = 0.28f),
+                    modifier = Modifier.size(82.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Surface(
+                            shape = CircleShape,
+                            color = colors.cobaltPrimary,
+                            shadowElevation = 10.dp,
+                            modifier = Modifier.size(62.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PlayArrow,
+                                    contentDescription = "Play demo video",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Capa 4B: Textos anclados en la parte inferior
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    Text(
+                        text = "Watch Full App Demo",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White
+                    )
+                    Text(
+                        text = "$title · MP4 Video",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.78f)
                     )
                 }
             }

@@ -25,6 +25,8 @@ data class TechnicalChallengeProject(
     val technicalHighlights: List<String>,
     val tags: List<String>,
     val repoUrl: String,
+    val localVideoPath: String? = null,
+    val videoThumbnail: DrawableResource? = null,
     val screenshots: List<DrawableResource> = emptyList()
 )
 
@@ -190,13 +192,42 @@ object PortfolioContent {
             ),
             repoUrl = "https://github.com/AlonsoPinto77/WeChatLookAlike",
             screenshots = listOf(Res.drawable.ch_1, Res.drawable.ch_2, Res.drawable.ch_3)
+        ),
+        TechnicalChallengeProject(
+            id = "join2save-group-purchases",
+            title = "Join2Save — Social Group-Buying E-Commerce App",
+            badge = "App & Leadership Contest · Public Code",
+            summary = "Native Android social e-commerce app ('Compra en grupo, ahorra en grande') built for an app development and leadership competition. Enables users to unlock group discounts by inviting friends or matching automatically with nearby buyers via Automatch.",
+            technicalHighlights = listOf(
+                "Architected a 3-module Clean Architecture project (:app, :data, :domain) keeping core business logic in a pure Kotlin/JVM :domain module decoupled from Android dependencies, wired end-to-end with Koin DI.",
+                "Implemented frictionless onboarding: Firebase Auth + AndroidX Credential Manager (Google Sign-In), interest-based category selection, and friend discovery/invitations with user ratings.",
+                "Built 3 complete checkout flows: Group Buy with friends (real-time invitation tracking until the 5-buyer quorum is met), Automatch (automatic pairing with nearby buyers), and Individual Buy with smart savings nudges and payment method selection.",
+                "Engineered the data and UI layers with Room (KTX), Retrofit + Gson + OkHttp, ViewBinding, Navigation Component, ViewPager2 product carousels, Glide image loading, and Lottie animations."
+            ),
+            tags = listOf(
+                "Kotlin",
+                "Clean Architecture",
+                "Multi-Module",
+                "Koin DI",
+                "Room",
+                "Retrofit & OkHttp",
+                "Firebase Auth",
+                "Credential Manager",
+                "Navigation Component",
+                "ViewPager2",
+                "Lottie",
+                "Glide"
+            ),
+            repoUrl = "https://github.com/AlonsoPinto77/GroupPurchases",
+            videoThumbnail = Res.drawable.prev_js,
+            localVideoPath = "videos/demo_app.mp4"
         )
     )
 
     val skillCategories = listOf(
         SkillCategory(
             name = "UI & Architecture",
-            skills = listOf("Jetpack Compose", "XML", "Material Design", "Clean Architecture", "MVVM", "MVC", "Adobe XD", "Figma")
+            skills = listOf("Jetpack Compose", "XML", "Material Design","Glide", "Clean Architecture", "MVVM", "MVC", "Adobe XD", "Figma")
         ),
         SkillCategory(
             name = "Languages & Core",
