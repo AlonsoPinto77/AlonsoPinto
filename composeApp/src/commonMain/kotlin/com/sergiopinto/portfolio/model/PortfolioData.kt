@@ -17,6 +17,17 @@ data class ProjectItem(
     val isFeatured: Boolean = false
 )
 
+data class TechnicalChallengeProject(
+    val id: String,
+    val title: String,
+    val badge: String,
+    val summary: String,
+    val technicalHighlights: List<String>,
+    val tags: List<String>,
+    val repoUrl: String,
+    val screenshots: List<DrawableResource> = emptyList()
+)
+
 data class SkillCategory(
     val name: String,
     val skills: List<String>
@@ -50,6 +61,29 @@ object PortfolioContent {
 
     val projects = listOf(
         ProjectItem(
+            id = "mw-trade-kory",
+            title = "MW Trade S.A.C. (KORY Platform)",
+            locationAndPeriod = "Peru – South Korea (Hybrid) · Apr 2026 – Present",
+            roleBadge = "Software Architecture Lead",
+            summary = "Leading the technical architecture of KORY (koryperu.com), a cross-border Korea–Peru e-commerce platform, integrating Shopify, Claude AI automation, and distributed engineering teams.",
+            challenge = "Scaling a cross-border e-commerce operation (local and direct-from-Korea D2C/T2C) while coordinating multidisciplinary teams across Peru and South Korea and automating operational workflows.",
+            contributions = listOf(
+                "Led the software architecture and evolution of the KORY e-commerce platform on Shopify, including custom checkout validations (DNI integration), kit bundling logic, and mobile UX optimizations.",
+                "Integrated Claude AI and AI-assisted workflows into engineering and internal operations, driving automated reporting, order/data export tooling, and process automation.",
+                "Directed cross-border agile sprints, technical roadmaps, and end-to-end purchase flow testing across engineering, marketing, and logistics teams in Peru and South Korea."
+            ),
+            tags = listOf(
+                "Software Architecture",
+                "Shopify",
+                "Claude AI",
+                "AI Automation",
+                "E-Commerce",
+                "Cross-Border Leadership"
+            ),
+            screenshots = listOf(Res.drawable.mw_1, Res.drawable.mw_3, Res.drawable.mw_4),
+            isFeatured = true
+        ),
+        ProjectItem(
             id = "grupo-salinas",
             title = "Grupo Salinas (Banco Azteca)",
             locationAndPeriod = "Mexico / Remote · Mar 2024 – Mar 2026",
@@ -64,6 +98,22 @@ object PortfolioContent {
             tags = listOf("Jetpack Compose", "Kotlin", "Clean Architecture", "MVVM", "Coroutines"),
             isFeatured = true,
             screenshots = listOf(Res.drawable.azteca_1,Res.drawable.azteca_2, Res.drawable.azteca_3)
+        ),
+        ProjectItem(
+            id = "switch-case",
+            title = "Switch Case Technologies S.A.C",
+            locationAndPeriod = "Arequipa, Peru · Oct 2023 – Mar 2024",
+            roleBadge = "Mobile Technical Lead",
+            summary = "Managed and directed projects in the mobile development area, leading the Android team and establishing modern mobile best practices.",
+            challenge = "Aligning technical requirements with delivery timelines while raising architecture and code quality standards across the Android engineering team.",
+            contributions = listOf(
+                "Directed mobile application development alongside the Android engineering team.",
+                "Applied requirements management from discovery through release.",
+                "Implemented innovative mobile solutions and standardized clean development practices."
+            ),
+            tags = listOf("Kotlin", "Mobile Tech Lead", "Clean Architecture", "Requirements Management", "Agile", "Team Leadership", "Koin"),
+            screenshots = listOf(Res.drawable.sc_1,Res.drawable.sc_2, Res.drawable.sc_3)
+
         ),
         ProjectItem(
             id = "ntt-data",
@@ -97,22 +147,6 @@ object PortfolioContent {
 
         ),
         ProjectItem(
-            id = "switch-case",
-            title = "Switch Case Technologies S.A.C",
-            locationAndPeriod = "Arequipa, Peru · Oct 2023 – Mar 2024",
-            roleBadge = "Mobile Technical Lead",
-            summary = "Managed and directed projects in the mobile development area, leading the Android team and establishing modern mobile best practices.",
-            challenge = "Aligning technical requirements with delivery timelines while raising architecture and code quality standards across the Android engineering team.",
-            contributions = listOf(
-                "Directed mobile application development alongside the Android engineering team.",
-                "Applied requirements management from discovery through release.",
-                "Implemented innovative mobile solutions and standardized clean development practices."
-            ),
-            tags = listOf("Kotlin", "Mobile Tech Lead", "Clean Architecture", "Requirements Management", "Agile", "Team Leadership", "Koin"),
-            screenshots = listOf(Res.drawable.sc_1,Res.drawable.sc_2, Res.drawable.sc_3)
-
-        ),
-        ProjectItem(
             id = "freelance",
             title = "Freelance Android Developer",
             locationAndPeriod = "Peru · Dec 2018 – Dec 2019",
@@ -125,6 +159,37 @@ object PortfolioContent {
                 "Delivered a production-ready mobile foundation for the FinTech startup."
             ),
             tags = listOf("Java", "Android SDK", "Firebase", "FinTech")
+        )
+    )
+
+    val personalProjects = listOf(
+        TechnicalChallengeProject(
+            id = "wechat-moments-compose",
+            title = "WeChat Moments — Jetpack Compose & Testing Challenge",
+            badge = "Technical Challenge · Public Code",
+            summary = "Implementation of full feed, pagination, and responsive UI requirements on top of a WeChat Moments starter repository, built with Jetpack Compose (Material 3), reactive ViewModels, Moshi + KSP, and a multi-layered test suite.",
+            technicalHighlights = listOf(
+                "Implemented the Moments feed in Jetpack Compose & Material 3 (profile header, avatar, comments, and dynamic 0–9 image grids via Coil Compose) with responsive support across screen sizes and orientations.",
+                "Built in-memory caching and local pagination logic in AndroidX ViewModel with Kotlin Coroutines: fetches tweets once, displays 5 items initially, resets to 5 on pull-to-refresh, and loads 5 more on bottom scroll.",
+                "Integrated Retrofit, OkHttp, and Moshi with KSP compile-time codegen for type-safe JSON parsing against a local Mountebank mock server.",
+                "Developed comprehensive unit tests using JUnit 4, MockK, Coroutines Test, Turbine (Flow/StateFlow emissions), and OkHttp MockWebServer (API & parsing verification).",
+                "Added Android instrumented UI tests with Jetpack Compose UI Test (junit4), MockK Android, and Espresso to validate screen rendering and user interactions."
+            ),
+            tags = listOf(
+                "Jetpack Compose",
+                "Material 3",
+                "ViewModel",
+                "Coroutines & Flow",
+                "Coil",
+                "Retrofit & OkHttp",
+                "Moshi + KSP",
+                "Turbine",
+                "MockK",
+                "MockWebServer",
+                "Compose UI Test"
+            ),
+            repoUrl = "https://github.com/AlonsoPinto77/WeChatLookAlike",
+            screenshots = listOf(Res.drawable.ch_1, Res.drawable.ch_2, Res.drawable.ch_3)
         )
     )
 

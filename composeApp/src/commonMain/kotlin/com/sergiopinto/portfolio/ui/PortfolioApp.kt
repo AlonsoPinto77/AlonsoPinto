@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.sp
 import com.sergiopinto.portfolio.model.ContactRow
 import com.sergiopinto.portfolio.model.PortfolioContent
 import com.sergiopinto.portfolio.model.ProjectItem
+import com.sergiopinto.portfolio.model.TechnicalChallengeProject
 import com.sergiopinto.portfolio.theme.LocalPortfolioColors
 import com.sergiopinto.portfolio.theme.OneUiShapes
 import com.sergiopinto.portfolio.theme.PortfolioTheme
@@ -107,8 +108,9 @@ fun PortfolioApp() {
                     darkTheme = darkTheme,
                     onToggleTheme = { darkTheme = !darkTheme },
                     onNavigateProjects = { scope.launch { listState.animateScrollToItem(1) } },
-                    onNavigateStack = { scope.launch { listState.animateScrollToItem(2) } },
-                    onNavigateContact = { scope.launch { listState.animateScrollToItem(3) } }
+                    onNavigateLab = {scope.launch { listState.animateScrollToItem(2) }},
+                    onNavigateStack = { scope.launch { listState.animateScrollToItem(3) } },
+                    onNavigateContact = { scope.launch { listState.animateScrollToItem(4) } }
                 )
 
                 LazyColumn(
@@ -133,6 +135,14 @@ fun PortfolioApp() {
                         Box(modifier = Modifier.widthIn(max = 1140.dp).fillMaxWidth()) {
                             ProjectsGrid(
                                 isWide = isWide,
+                                onImageClick = { expandedImage = it }
+                            )
+                        }
+                    }
+
+                    item(key = "personal_projects") {
+                        Box(modifier = Modifier.widthIn(max = 1140.dp).fillMaxWidth()) {
+                            PersonalProjectsSection(
                                 onImageClick = { expandedImage = it }
                             )
                         }
@@ -174,6 +184,7 @@ private fun TopNavBar(
     darkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onNavigateProjects: () -> Unit,
+    onNavigateLab: () ->Unit,
     onNavigateStack: () -> Unit,
     onNavigateContact: () -> Unit
 ) {
@@ -239,6 +250,7 @@ private fun TopNavBar(
                     ) {
                         if (isWide) {
                             NavLink("Projects", onNavigateProjects)
+                            NavLink("Projects", onNavigateLab)
                             NavLink("Stack", onNavigateStack)
                             NavLink("Contact & Education", onNavigateContact)
 
@@ -1010,6 +1022,158 @@ private fun ExpandedImageOverlay(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonalProjectsSection(
+    onImageClick: (DrawableResource) -> Unit
+) {
+    val colors = LocalPortfolioColors.current
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = "TECHNICAL LAB & OPEN SOURCE (PUBLIC CODE)",
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+            color = colors.textMuted
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            PortfolioContent.personalProjects.forEach { project ->
+                TechnicalChallengeCard(
+                    project = project,
+                    onImageClick = onImageClick
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TechnicalChallengeCard(
+    project: TechnicalChallengeProject,
+    onImageClick: (DrawableResource) -> Unit
+) {
+    val colors = LocalPortfolioColors.current
+    val uriHandler = LocalUriHandler.current
+
+    Surface(
+        shape = OneUiShapes.Card,
+        color = colors.cardSurface,
+        border = BorderStroke(1.5.dp, colors.cobaltPrimary.copy(alpha = 0.6f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = project.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary
+                )
+                Surface(
+                    shape = OneUiShapes.Pill,
+                    color = colors.cobaltPillBg,
+                    border = BorderStroke(1.dp, colors.cobaltPrimary.copy(alpha = 0.45f))
+                ) {
+                    Text(
+                        text = project.badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.cobaltSoftText,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = project.summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+
+            if (project.screenshots.isNotEmpty()) {
+                ProjectScreenshotsRow(
+                    screenshots = project.screenshots,
+                    onImageClick = onImageClick
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(OneUiShapes.Banner)
+                    .background(colors.cardSurfaceElevated)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Architecture & Testing Highlights",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.cobaltSoftText
+                )
+                project.technicalHighlights.forEach { point ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text("•", style = MaterialTheme.typography.bodyMedium, color = colors.cobaltSoftText)
+                        Text(point, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                project.tags.forEach { tag ->
+                    Surface(
+                        shape = OneUiShapes.Pill,
+                        color = colors.chipBg,
+                        border = BorderStroke(1.dp, colors.cardBorder)
+                    ) {
+                        Text(
+                            text = tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.chipText,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = OneUiShapes.Pill,
+                color = colors.cobaltPrimary,
+                modifier = Modifier
+                    .clip(OneUiShapes.Pill)
+                    .clickable { uriHandler.openUri(project.repoUrl) }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "View Source Code on GitHub",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = Color.White
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.OpenInNew,
+                        contentDescription = "Open GitHub repository",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }
